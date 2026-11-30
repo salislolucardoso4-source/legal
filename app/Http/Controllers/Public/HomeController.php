@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Services\ArticleService;
+use App\Services\PartnerService;
+use App\Services\PracticeAreaService;
+use App\Services\SliderService;
+use App\Services\TeamMemberService;
+use App\Services\TestimonialService;
+
+class HomeController extends Controller
+{
+    public function __construct(
+        protected SliderService $sliderService,
+        protected PracticeAreaService $practiceAreaService,
+        protected TeamMemberService $teamMemberService,
+        protected ArticleService $articleService,
+        protected TestimonialService $testimonialService,
+        protected PartnerService $partnerService
+    ) {}
+
+    public function index()
+    {
+        $sliders = $this->sliderService->getActiveSliders();
+        $practiceAreas = $this->practiceAreaService->getFeatured();
+        $teamMembers = $this->teamMemberService->getActive();
+        $latestArticles = $this->articleService->getLatest(3);
+        $testimonials = $this->testimonialService->getActiveTestimonials();
+        $partners = $this->partnerService->getActivePartners();
+
+        return view('public.home', compact('sliders', 'practiceAreas', 'teamMembers', 'latestArticles', 'testimonials', 'partners'));
+    }
+}
