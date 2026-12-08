@@ -76,79 +76,80 @@
     </section>
 
     <!-- 2. ABOUT US & VALUE PROPOSITION -->
+    @if(isset($aboutSection) && $aboutSection)
     <section class="py-5 bg-white position-relative" id="about">
         <div class="container py-lg-4">
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
                     <div class="position-relative">
-                        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=900&auto=format&fit=crop" alt="Genny Legal Office" class="img-fluid rounded-4 shadow-lg w-100" style="object-fit: cover; max-height: 480px;">
-                        
-                        <div class="position-absolute bottom-0 start-0 m-4 p-3 bg-white rounded-3 shadow-lg border-start border-4 border-success d-none d-sm-flex align-items-center gap-3" style="max-width: 380px;">
-                            <div class="bg-light p-2 rounded text-success">
-                                <i class="bi bi-patch-check-fill fs-2" style="color: #15803D;"></i>
+                        <img src="{{ $aboutSection->image_path ?: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=900&auto=format&fit=crop' }}" alt="{{ $aboutSection->trans('title') }}" class="img-fluid rounded-4 shadow-lg w-100" style="object-fit: cover; max-height: 480px;">
+
+                        @if($aboutSection->trans('badge_title') || $aboutSection->trans('badge_subtitle'))
+                            <div class="position-absolute bottom-0 start-0 m-4 p-3 bg-white rounded-3 shadow-lg border-start border-4 border-success d-none d-sm-flex align-items-center gap-3" style="max-width: 380px;">
+                                <div class="bg-light p-2 rounded text-success">
+                                    <i class="bi bi-patch-check-fill fs-2" style="color: #15803D;"></i>
+                                </div>
+                                <div>
+                                    @if($aboutSection->trans('badge_title'))
+                                        <div class="fw-bold text-dark small" style="font-family: 'Cinzel', serif;">{{ $aboutSection->trans('badge_title') }}</div>
+                                    @endif
+                                    @if($aboutSection->trans('badge_subtitle'))
+                                        <div class="text-muted" style="font-size: 0.775rem;">{{ $aboutSection->trans('badge_subtitle') }}</div>
+                                    @endif
+                                </div>
                             </div>
-                            <div>
-                                <div class="fw-bold text-dark small" style="font-family: 'Cinzel', serif;">GENNY LEGAL OFFICE</div>
-                                <div class="text-muted" style="font-size: 0.775rem;">Providing statutory certainty & corporate protection in Timor-Leste</div>
-                            </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
 
                 <div class="col-lg-6">
-                    <span class="section-tag">{{ __('ui.about_subtitle') }}</span>
-                    <h2 class="section-title">{{ __('ui.about_title') }}</h2>
-                    <p class="text-muted mb-4" style="line-height: 1.8;">
-                        Headquartered in Dili, Timor-Leste, <strong>Genny Legal Office (GLO)</strong> redefines corporate legal advisory for ambitious corporations, tech startups, and international investors. Led by <strong>Dr. Eugenia Brandao Dasilva, SH., M.Hum.</strong>, our firm blends acute statutory mastery with agile commercial strategy.
-                    </p>
+                    @if($aboutSection->trans('section_tag'))
+                        <span class="section-tag">{{ $aboutSection->trans('section_tag') }}</span>
+                    @endif
+                    <h2 class="section-title">{{ $aboutSection->trans('title') }}</h2>
+                    @if($aboutSection->trans('description'))
+                        <div class="text-muted mb-4" style="line-height: 1.8;">
+                            {!! $aboutSection->trans('description') !!}
+                        </div>
+                    @endif
 
                     <div class="row g-3 mb-4">
-                        <div class="col-sm-6">
-                            <div class="d-flex align-items-start gap-2">
-                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
-                                <div>
-                                    <h6 class="fw-bold mb-1">Statutory Certainty</h6>
-                                    <p class="text-muted small mb-0">Grounding every business move in authoritative jurisprudence and compliance.</p>
+                        @for($i = 1; $i <= 4; $i++)
+                            @if($aboutSection->trans("feature_{$i}_title"))
+                                <div class="col-sm-6">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                        <div>
+                                            <h6 class="fw-bold mb-1">{{ $aboutSection->trans("feature_{$i}_title") }}</h6>
+                                            <p class="text-muted small mb-0">{{ $aboutSection->trans("feature_{$i}_desc") }}</p>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="d-flex align-items-start gap-2">
-                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
-                                <div>
-                                    <h6 class="fw-bold mb-1">Fee Transparency</h6>
-                                    <p class="text-muted small mb-0">Predictable monthly retainers and fixed contract review milestones.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="d-flex align-items-start gap-2">
-                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
-                                <div>
-                                    <h6 class="fw-bold mb-1">48-Hour SLAs</h6>
-                                    <p class="text-muted small mb-0">Rapid legal opinion turnarounds for critical cross-border deals.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="d-flex align-items-start gap-2">
-                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
-                                <div>
-                                    <h6 class="fw-bold mb-1">Multilingual Team</h6>
-                                    <p class="text-muted small mb-0">Fluent in English, Portuguese, Tetum, and Indonesian jurisdictions.</p>
-                                </div>
-                            </div>
-                        </div>
+                            @endif
+                        @endfor
                     </div>
 
                     <div class="d-flex flex-wrap gap-3">
-                        <a href="{{ route('public.page', 'about-us') }}" class="btn btn-glo-primary">{{ __('ui.learn_more') }}</a>
-                        <a href="#consultation" class="btn btn-glo-outline">{{ __('ui.consult_expert') }}</a>
+                        @if($aboutSection->trans('primary_btn_text'))
+                            @php
+                                $pUrl = $aboutSection->primary_btn_url ?: route('public.page', 'about-us');
+                                if (str_starts_with($pUrl, '/')) { $pUrl = url($pUrl); }
+                            @endphp
+                            <a href="{{ $pUrl }}" class="btn btn-glo-primary">{{ $aboutSection->trans('primary_btn_text') }}</a>
+                        @endif
+                        @if($aboutSection->trans('secondary_btn_text'))
+                            @php
+                                $sUrl = $aboutSection->secondary_btn_url ?: '#consultation';
+                                if (str_starts_with($sUrl, '/')) { $sUrl = url($sUrl); }
+                            @endphp
+                            <a href="{{ $sUrl }}" class="btn btn-glo-outline">{{ $aboutSection->trans('secondary_btn_text') }}</a>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
     </section>
+    @endif
 
     <!-- 2.5. PARTNERS & STRATEGIC ALLIANCES SHOWCASE -->
     @if(isset($partners) && $partners->count() > 0)

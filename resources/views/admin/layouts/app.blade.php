@@ -6,6 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
     <title>@yield('title', 'Admin Dashboard') — Genny Legal Office AdminLTE 4</title>
+    @php
+        $adminFavicon = setting('site_favicon') ?: setting('site_logo', '');
+        $resolvedAdminFavicon = $adminFavicon ? (str_starts_with($adminFavicon, 'http') ? $adminFavicon : asset($adminFavicon)) : '';
+    @endphp
+    @if($resolvedAdminFavicon)
+        <link rel="icon" href="{{ $resolvedAdminFavicon }}">
+        <link rel="shortcut icon" href="{{ $resolvedAdminFavicon }}">
+    @endif
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,11 +47,38 @@
         .app-sidebar {
             background-color: #0b331b !important;
             border-right: 1px solid rgba(197, 160, 89, 0.2);
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100vh !important;
+            max-height: 100vh !important;
         }
         .sidebar-brand {
             background-color: #072613 !important;
             border-bottom: 2px solid var(--admin-gold) !important;
             padding: 0.75rem 1rem !important;
+            flex-shrink: 0 !important;
+        }
+        .app-sidebar .sidebar-wrapper {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            padding-bottom: 2rem !important;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(197, 160, 89, 0.55) rgba(7, 38, 19, 0.4);
+        }
+        .app-sidebar .sidebar-wrapper::-webkit-scrollbar {
+            width: 6px;
+        }
+        .app-sidebar .sidebar-wrapper::-webkit-scrollbar-track {
+            background: rgba(7, 38, 19, 0.45);
+        }
+        .app-sidebar .sidebar-wrapper::-webkit-scrollbar-thumb {
+            background-color: rgba(197, 160, 89, 0.55);
+            border-radius: 6px;
+        }
+        .app-sidebar .sidebar-wrapper::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(197, 160, 89, 0.85);
         }
 
         /* Sidebar Section Headers (Strict letter containment, no spreading) */
@@ -302,13 +337,22 @@
     <!-- 2. Sidebar Navigation (AdminLTE 4) -->
     <aside class="app-sidebar shadow" data-bs-theme="dark">
         <!-- Sidebar Brand -->
+        @php
+            $adminRawLogo = setting('site_logo', '');
+            $adminLogoUrl = $adminRawLogo ? (str_starts_with($adminRawLogo, 'http') ? $adminRawLogo : asset($adminRawLogo)) : '';
+            $adminBrandName = setting('site_name', 'GENNY LEGAL');
+        @endphp
         <div class="sidebar-brand">
             <a href="{{ route('admin.dashboard') }}" class="brand-link d-flex align-items-center gap-2 text-decoration-none">
-                <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;">
-                    <i class="fa-solid fa-scale-balanced fs-6"></i>
-                </div>
+                @if($adminLogoUrl)
+                    <img src="{{ $adminLogoUrl }}" alt="{{ $adminBrandName }}" style="height: 36px; width: auto; max-width: 46px; object-fit: contain; background: transparent; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));" class="flex-shrink-0">
+                @else
+                    <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;">
+                        <i class="fa-solid fa-scale-balanced fs-6"></i>
+                    </div>
+                @endif
                 <div class="brand-text-wrap text-truncate">
-                    <span class="brand-text fw-bold text-white d-block" style="font-family: 'Cinzel', serif; font-size: 0.95rem; letter-spacing: 0.05em; line-height: 1.2;">GENNY LEGAL</span>
+                    <span class="brand-text fw-bold text-white d-block" style="font-family: 'Cinzel', serif; font-size: 0.92rem; letter-spacing: 0.05em; line-height: 1.2;">{{ strtoupper($adminBrandName) }}</span>
                     <span class="d-block text-warning small fw-semibold" style="font-size: 0.6rem; letter-spacing: 0.12em;">ADMIN PANEL 4.x</span>
                 </div>
             </a>
@@ -334,6 +378,14 @@
                         <a href="{{ route('admin.sliders.index') }}" class="nav-link {{ request()->routeIs('admin.sliders.*') ? 'active' : '' }}">
                             <i class="nav-icon bi bi-images"></i>
                             <p>Hero Slider Manager</p>
+                        </a>
+                    </li>
+
+                    <!-- About Genny Legal Office CRUD -->
+                    <li class="nav-item">
+                        <a href="{{ route('admin.about-sections.index') }}" class="nav-link {{ request()->routeIs('admin.about-sections.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-building-check"></i>
+                            <p>About Genny Legal</p>
                         </a>
                     </li>
 
@@ -404,7 +456,7 @@
                     <!-- Partners CRUD -->
                     <li class="nav-item">
                         <a href="{{ route('admin.partners.index') }}" class="nav-link {{ request()->routeIs('admin.partners.*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-handshake"></i>
+                            <i class="nav-icon fa-solid fa-handshake"></i>
                             <p>Partners & Alliances</p>
                         </a>
                     </li>
@@ -425,6 +477,14 @@
                     </li>
 
                     <li class="nav-header">CONFIGURATION</li>
+
+                    <!-- Languages & Flags CRUD -->
+                    <li class="nav-item">
+                        <a href="{{ route('admin.languages.index') }}" class="nav-link {{ request()->routeIs('admin.languages.*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-translate"></i>
+                            <p>Languages & Flags</p>
+                        </a>
+                    </li>
 
                     <!-- General Settings -->
                     <li class="nav-item">
@@ -519,6 +579,12 @@
 <!-- Global Google Translation Auto-Translate Script -->
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        // Keep active sidebar link visible inside scrollable sidebar
+        const activeSidebarLink = document.querySelector('.app-sidebar .sidebar-menu .nav-link.active');
+        if (activeSidebarLink) {
+            activeSidebarLink.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+
         const autoTranslateBtns = document.querySelectorAll('.btn-auto-translate');
 
         autoTranslateBtns.forEach(btn => {

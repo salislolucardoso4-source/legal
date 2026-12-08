@@ -18,7 +18,7 @@
             </button>
         </div>
 
-        <form action="{{ route('admin.settings.update') }}" method="POST">
+        <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             
@@ -96,20 +96,99 @@
                                     <input type="text" name="site_name[{{ $locale }}]" class="form-control" value="{{ old('site_name.' . $locale, $settings['site_name']->value[$locale] ?? 'Genny Legal Office') }}">
                                 </div>
                                 <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Navbar Subtitle / Short Tagline ({{ strtoupper($locale) }})</label>
+                                    <input type="text" name="navbar_tagline[{{ $locale }}]" class="form-control" value="{{ old('navbar_tagline.' . $locale, $settings['navbar_tagline']->value[$locale] ?? 'ADVOCATES & LEGAL CONSULTANTS') }}" placeholder="e.g. ADVOCATES & LEGAL CONSULTANTS">
+                                </div>
+                                <div class="col-md-6">
                                     <label class="form-label fw-semibold">Office Operating Hours ({{ strtoupper($locale) }})</label>
                                     <input type="text" name="office_hours[{{ $locale }}]" class="form-control" value="{{ old('office_hours.' . $locale, $settings['office_hours']->value[$locale] ?? 'Monday - Friday: 08:30 - 17:30 (TLT)') }}">
                                 </div>
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Firm Tagline / Mission ({{ strtoupper($locale) }})</label>
-                                    <input type="text" name="site_tagline[{{ $locale }}]" class="form-control" value="{{ old('site_tagline.' . $locale, $settings['site_tagline']->value[$locale] ?? 'Statutory Certainty, Proactive Risk Mitigation, and Commercial Dispute Advocacy') }}">
-                                </div>
-                                <div class="col-12">
+                                <div class="col-md-6">
                                     <label class="form-label fw-semibold">Office Address ({{ strtoupper($locale) }})</label>
                                     <input type="text" name="address[{{ $locale }}]" class="form-control" value="{{ old('address.' . $locale, $settings['address']->value[$locale] ?? 'Rua de Nu Laran, Bairo Pite, Dili, Timor-Leste') }}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Firm Tagline / Footer Mission ({{ strtoupper($locale) }})</label>
+                                    <input type="text" name="site_tagline[{{ $locale }}]" class="form-control" value="{{ old('site_tagline.' . $locale, $settings['site_tagline']->value[$locale] ?? 'Statutory Certainty, Proactive Risk Mitigation, and Commercial Dispute Advocacy') }}">
                                 </div>
                             </div>
                         </div>
                     @endforeach
+                </div>
+
+                <!-- 2.5 Website Logo Configuration -->
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-image text-success me-2"></i> Website Logo Configuration</h5>
+
+                @php
+                    $currentLogo = setting('site_logo', '');
+                    $logoUrl = $currentLogo ? (str_starts_with($currentLogo, 'http') ? $currentLogo : asset($currentLogo)) : '';
+                @endphp
+
+                <div class="row g-3 align-items-center mb-4 p-3 rounded-3 bg-light-subtle border">
+                    <div class="col-md-2 text-center">
+                        @if($logoUrl)
+                            <div class="p-2 bg-white border rounded-3 d-inline-flex align-items-center justify-content-center" style="min-width: 72px; min-height: 72px;">
+                                <img src="{{ $logoUrl }}" alt="Website Logo" style="max-height: 56px; max-width: 120px; object-fit: contain;">
+                            </div>
+                        @else
+                            <div class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-circle" style="width: 56px; height: 56px; background: linear-gradient(135deg, #14532D, #15803D) !important; border: 2px solid #C5A059;">
+                                <i class="fa-solid fa-scale-balanced fs-4 text-warning"></i>
+                            </div>
+                            <div class="small text-muted mt-1" style="font-size: 0.7rem;">Default Emblem</div>
+                        @endif
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Upload Website Logo (PNG, JPG, WEBP, SVG)</label>
+                        <input type="file" name="site_logo_file" class="form-control" accept=".png,.jpg,.jpeg,.webp,.svg">
+                        <span class="text-muted small">Recommended transparent PNG/SVG (max 3MB).</span>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Or Logo Image URL</label>
+                        <input type="text" name="site_logo[value]" class="form-control" value="{{ old('site_logo.value', $currentLogo) }}" placeholder="https://... or uploads/settings/logo.png">
+                        @if($currentLogo)
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="remove_site_logo" id="remove_site_logo" value="1">
+                                <label class="form-check-label small text-danger fw-semibold" for="remove_site_logo">Remove custom logo (revert to default emblem)</label>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- 2.6 Website Favicon Configuration -->
+                @php
+                    $currentFavicon = setting('site_favicon', '');
+                    $faviconUrl = $currentFavicon ? (str_starts_with($currentFavicon, 'http') ? $currentFavicon : asset($currentFavicon)) : '';
+                @endphp
+
+                <div class="row g-3 align-items-center mb-4 p-3 rounded-3 bg-light-subtle border">
+                    <div class="col-md-2 text-center">
+                        @if($faviconUrl)
+                            <div class="p-2 bg-white border rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                                <img src="{{ $faviconUrl }}" alt="Favicon Preview" style="width: 32px; height: 32px; object-fit: contain;">
+                            </div>
+                            <div class="small text-muted mt-1" style="font-size: 0.7rem;">Active Favicon</div>
+                        @else
+                            <div class="p-2 bg-white border rounded-3 d-inline-flex align-items-center justify-content-center text-muted" style="width: 56px; height: 56px;">
+                                <i class="bi bi-globe2 fs-4"></i>
+                            </div>
+                            <div class="small text-muted mt-1" style="font-size: 0.7rem;">Default Favicon</div>
+                        @endif
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold"><i class="bi bi-window-desktop text-success me-1"></i> Upload Browser Favicon (ICO, PNG, SVG)</label>
+                        <input type="file" name="site_favicon_file" class="form-control" accept=".ico,.png,.svg,.webp,.jpg,.jpeg">
+                        <span class="text-muted small">Recommended square 32x32 or 64x64 PNG/ICO (max 1MB).</span>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Or Favicon Image URL</label>
+                        <input type="text" name="site_favicon[value]" class="form-control" value="{{ old('site_favicon.value', $currentFavicon) }}" placeholder="uploads/settings/genny_logo_transparent.png">
+                        @if($currentFavicon)
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="remove_site_favicon" id="remove_site_favicon" value="1">
+                                <label class="form-check-label small text-danger fw-semibold" for="remove_site_favicon">Remove custom favicon</label>
+                            </div>
+                        @endif
+                    </div>
                 </div>
 
                 <!-- 3. Direct Contact Channels & WhatsApp Configuration -->
@@ -154,22 +233,35 @@
                 </div>
 
                 <!-- 4. Social Links & Google Maps Embed -->
-                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-share text-success me-2"></i> Social Presence & Maps Embed</h5>
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-share text-success me-2"></i> Social Media Links & Maps Embed</h5>
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-info-circle text-success me-1"></i> <strong>Facebook, Instagram, and YouTube</strong> icons are displayed in the website <strong>Top Bar</strong> (right side before Admin Login) and Footer.
+                </p>
 
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">LinkedIn Firm Page</label>
-                        <input type="text" name="social_linkedin[value]" class="form-control" value="{{ old('social_linkedin.value', setting('social_linkedin', 'https://linkedin.com/company/gennylegal')) }}">
+                        <label class="form-label fw-semibold"><i class="fab fa-facebook-f text-primary me-1"></i> Facebook URL (Top Bar & Footer)</label>
+                        <input type="text" name="social_facebook[value]" class="form-control" value="{{ old('social_facebook.value', setting('social_facebook', 'https://facebook.com/gennylegal')) }}" placeholder="https://facebook.com/gennylegal">
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Facebook Official Page</label>
-                        <input type="text" name="social_facebook[value]" class="form-control" value="{{ old('social_facebook.value', setting('social_facebook', 'https://facebook.com/gennylegal')) }}">
+                        <label class="form-label fw-semibold"><i class="fab fa-instagram text-danger me-1"></i> Instagram URL (Top Bar & Footer)</label>
+                        <input type="text" name="social_instagram[value]" class="form-control" value="{{ old('social_instagram.value', setting('social_instagram', 'https://instagram.com/gennylegal')) }}" placeholder="https://instagram.com/gennylegal">
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Twitter / X Profile</label>
-                        <input type="text" name="social_twitter[value]" class="form-control" value="{{ old('social_twitter.value', setting('social_twitter', 'https://twitter.com/gennylegal')) }}">
+                        <label class="form-label fw-semibold"><i class="fab fa-youtube text-danger me-1"></i> YouTube URL (Top Bar & Footer)</label>
+                        <input type="text" name="social_youtube[value]" class="form-control" value="{{ old('social_youtube.value', setting('social_youtube', 'https://youtube.com/@gennylegal')) }}" placeholder="https://youtube.com/@gennylegal">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold"><i class="fab fa-linkedin-in text-info me-1"></i> LinkedIn Firm Page</label>
+                        <input type="text" name="social_linkedin[value]" class="form-control" value="{{ old('social_linkedin.value', setting('social_linkedin', 'https://linkedin.com/company/gennylegal')) }}" placeholder="https://linkedin.com/company/gennylegal">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold"><i class="fab fa-x-twitter text-dark me-1"></i> Twitter / X Profile</label>
+                        <input type="text" name="social_twitter[value]" class="form-control" value="{{ old('social_twitter.value', setting('social_twitter', 'https://twitter.com/gennylegal')) }}" placeholder="https://twitter.com/gennylegal">
                     </div>
 
                     <div class="col-12">

@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\AboutSectionRepositoryInterface;
 use App\Repositories\Contracts\ArticleRepositoryInterface;
 use App\Repositories\Contracts\BlogCategoryRepositoryInterface;
 use App\Repositories\Contracts\ContactMessageRepositoryInterface;
+use App\Repositories\Contracts\LanguageRepositoryInterface;
 use App\Repositories\Contracts\MenuRepositoryInterface;
 use App\Repositories\Contracts\PageRepositoryInterface;
 use App\Repositories\Contracts\PartnerRepositoryInterface;
@@ -13,9 +15,11 @@ use App\Repositories\Contracts\SettingRepositoryInterface;
 use App\Repositories\Contracts\SliderRepositoryInterface;
 use App\Repositories\Contracts\TeamMemberRepositoryInterface;
 use App\Repositories\Contracts\TestimonialRepositoryInterface;
+use App\Repositories\Eloquent\AboutSectionRepository;
 use App\Repositories\Eloquent\ArticleRepository;
 use App\Repositories\Eloquent\BlogCategoryRepository;
 use App\Repositories\Eloquent\ContactMessageRepository;
+use App\Repositories\Eloquent\LanguageRepository;
 use App\Repositories\Eloquent\MenuRepository;
 use App\Repositories\Eloquent\PageRepository;
 use App\Repositories\Eloquent\PartnerRepository;
@@ -41,6 +45,8 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(TestimonialRepositoryInterface::class, TestimonialRepository::class);
         $this->app->bind(PartnerRepositoryInterface::class, PartnerRepository::class);
         $this->app->bind(BlogCategoryRepositoryInterface::class, BlogCategoryRepository::class);
+        $this->app->bind(LanguageRepositoryInterface::class, LanguageRepository::class);
+        $this->app->bind(AboutSectionRepositoryInterface::class, AboutSectionRepository::class);
     }
 
     public function boot(): void

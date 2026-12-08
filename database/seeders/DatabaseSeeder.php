@@ -750,6 +750,12 @@ class DatabaseSeeder extends Seeder
         require_once __DIR__ . '/BlogTestimonialPartnerSeeder.php';
         $this->call(BlogTestimonialPartnerSeeder::class);
 
+        require_once __DIR__ . '/LanguageSeeder.php';
+        $this->call(LanguageSeeder::class);
+
+        require_once __DIR__ . '/AboutSectionSeeder.php';
+        $this->call(AboutSectionSeeder::class);
+
         \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
     }
 }

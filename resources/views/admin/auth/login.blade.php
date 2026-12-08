@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login — Genny Legal Office</title>
+    @php
+        $loginFavicon = setting('site_favicon') ?: setting('site_logo', '');
+        $resolvedLoginFavicon = $loginFavicon ? (str_starts_with($loginFavicon, 'http') ? $loginFavicon : asset($loginFavicon)) : '';
+    @endphp
+    @if($resolvedLoginFavicon)
+        <link rel="icon" href="{{ $resolvedLoginFavicon }}">
+        <link rel="shortcut icon" href="{{ $resolvedLoginFavicon }}">
+    @endif
     <!-- Google Fonts & AdminLTE 4 / Bootstrap 5 -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -64,11 +72,22 @@
 <body>
 
 <div class="login-card m-3">
+    @php
+        $loginRawLogo = setting('site_logo', '');
+        $loginLogoUrl = $loginRawLogo ? (str_starts_with($loginRawLogo, 'http') ? $loginRawLogo : asset($loginRawLogo)) : '';
+        $loginBrandName = setting('site_name', 'GENNY LEGAL OFFICE');
+    @endphp
     <div class="login-header">
-        <div class="brand-icon">
-            <i class="bi bi-balance fs-3 text-warning"></i>
-        </div>
-        <h3 class="mb-0 text-white" style="font-family: 'Cinzel', serif; letter-spacing: 0.05em;">GENNY LEGAL OFFICE</h3>
+        @if($loginLogoUrl)
+            <div class="mb-2">
+                <img src="{{ $loginLogoUrl }}" alt="{{ $loginBrandName }}" style="height: 64px; width: auto; max-width: 140px; object-fit: contain; background: transparent; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.45));">
+            </div>
+        @else
+            <div class="brand-icon">
+                <i class="fa-solid fa-scale-balanced fs-3 text-warning"></i>
+            </div>
+        @endif
+        <h3 class="mb-0 text-white" style="font-family: 'Cinzel', serif; letter-spacing: 0.05em;">{{ strtoupper($loginBrandName) }}</h3>
         <p class="small text-white-50 mb-0" style="letter-spacing: 0.1em;">ADMINISTRATION MANAGEMENT PANEL</p>
     </div>
 

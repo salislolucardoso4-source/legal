@@ -73,6 +73,11 @@ class AppServiceProvider extends ServiceProvider
                     $siteSettings = Setting::all()->keyBy('key');
                     $view->with('siteSettings', $siteSettings);
                 }
+
+                if (Schema::hasTable('languages')) {
+                    $activeLanguages = app(\App\Services\LanguageService::class)->getActiveLanguages();
+                    $view->with('activeLanguages', $activeLanguages);
+                }
             } catch (\Throwable $e) {
                 // Fail silently during initial setup
             }

@@ -8,6 +8,15 @@
     
     <title>@yield('title', 'Genny Legal Office — Strategic Corporate & Investment Legal Counsel in Timor-Leste')</title>
     <meta name="description" content="@yield('meta_description', 'Genny Legal Office provides statutory certainty, contract audit, company licensing, corporate retainers, and dispute advocacy in Dili, Timor-Leste.')">
+    @php
+        $rawFavicon = setting('site_favicon') ?: setting('site_logo', '');
+        $resolvedFavicon = $rawFavicon ? (str_starts_with($rawFavicon, 'http') ? $rawFavicon : asset($rawFavicon)) : '';
+    @endphp
+    @if($resolvedFavicon)
+        <link rel="icon" href="{{ $resolvedFavicon }}">
+        <link rel="shortcut icon" href="{{ $resolvedFavicon }}">
+        <link rel="apple-touch-icon" href="{{ $resolvedFavicon }}">
+    @endif
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,11 +41,24 @@
             --white: #FFFFFF;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+        section[id] {
+            scroll-margin-top: 90px;
+        }
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             color: var(--text-dark);
             background-color: var(--white);
             overflow-x: hidden;
+        }
+        @media (max-width: 991.98px) {
+            .navbar-glo .navbar-collapse {
+                max-height: 75vh;
+                overflow-y: auto;
+                padding-bottom: 0.75rem;
+            }
         }
 
         h1, h2, h3, .font-heading {
@@ -50,6 +72,8 @@
             color: #d1fae5;
             font-size: 0.825rem;
             border-bottom: 1px solid rgba(197, 160, 89, 0.25);
+            position: relative;
+            z-index: 1040;
         }
         .top-bar a {
             color: #e2e8f0;
@@ -89,16 +113,17 @@
         }
         .nav-link {
             font-weight: 600;
-            font-size: 0.925rem;
+            font-size: 0.885rem;
             color: #1e293b !important;
-            padding: 0.5rem 0.9rem !important;
+            padding: 0.5rem 0.65rem !important;
+            white-space: nowrap;
             transition: all 0.2s ease;
             position: relative;
         }
         .nav-link:hover, .nav-link.active {
             color: var(--primary-emerald) !important;
         }
-        .nav-link::after {
+        .nav-link:not(.dropdown-toggle)::after {
             content: '';
             position: absolute;
             bottom: 0;
@@ -109,7 +134,7 @@
             transition: all 0.25s ease;
             transform: translateX(-50%);
         }
-        .nav-link:hover::after, .nav-link.active::after {
+        .nav-link:not(.dropdown-toggle):hover::after, .nav-link:not(.dropdown-toggle).active::after {
             width: 60%;
         }
 
@@ -602,6 +627,67 @@
                 font-size: 26px;
             }
         }
+
+        /* Flag Language Switcher Dropdown */
+        .lang-flag-svg {
+            border-radius: 2px;
+            box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.18);
+            flex-shrink: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .btn-lang-topbar {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            border: 1px solid rgba(197, 160, 89, 0.45);
+            font-size: 0.775rem;
+            font-weight: 600;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        .btn-lang-topbar:hover, .btn-lang-topbar:focus, .btn-lang-topbar.show {
+            background-color: rgba(255, 255, 255, 0.16);
+            border-color: var(--accent-gold);
+            color: #ffffff;
+        }
+        .btn-lang-navbar {
+            background-color: #f8fafc;
+            color: var(--primary-forest);
+            border: 1px solid rgba(20, 83, 45, 0.22);
+            font-size: 0.8rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        .btn-lang-navbar:hover, .btn-lang-navbar:focus, .btn-lang-navbar.show {
+            background-color: var(--primary-light);
+            border-color: var(--primary-emerald);
+            color: var(--primary-forest);
+        }
+        .lang-dropdown-menu {
+            min-width: 225px;
+            border: 1px solid rgba(20, 83, 45, 0.14);
+            border-radius: 10px;
+            padding: 0.4rem;
+            z-index: 1080;
+        }
+        .top-bar .lang-dropdown-menu .dropdown-item,
+        .lang-dropdown-menu .dropdown-item {
+            color: var(--text-dark);
+            border-radius: 7px;
+            padding: 0.45rem 0.75rem;
+        }
+        .top-bar .lang-dropdown-menu .dropdown-item:hover,
+        .lang-dropdown-menu .dropdown-item:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-forest);
+        }
+        .top-bar .lang-dropdown-menu .dropdown-item.lang-active,
+        .lang-dropdown-menu .dropdown-item.lang-active {
+            background-color: var(--primary-light);
+            color: var(--primary-forest);
+        }
     </style>
     @yield('styles')
 </head>
@@ -623,31 +709,31 @@
                     </span>
                 </div>
                 <div class="d-flex align-items-center gap-3">
-                    <!-- Language Switcher Dropdown -->
-                    <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-light dropdown-toggle px-2 py-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.775rem;">
-                            <i class="bi bi-translate me-1 text-warning"></i>
-                            @switch(app()->getLocale())
-                                @case('id')
-                                    <span>Bahasa Indonesia (ID)</span>
-                                    @break
-                                @case('pt')
-                                    <span>Português (PT)</span>
-                                    @break
-                                @case('tet')
-                                    <span>Tetun (TET)</span>
-                                    @break
-                                @default
-                                    <span>English (EN)</span>
-                            @endswitch
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                            <li><a class="dropdown-item {{ app()->getLocale() === 'en' ? 'active fw-bold' : '' }}" href="{{ route('public.lang.switch', 'en') }}">🇬🇧 English (Default)</a></li>
-                            <li><a class="dropdown-item {{ app()->getLocale() === 'id' ? 'active fw-bold' : '' }}" href="{{ route('public.lang.switch', 'id') }}">🇮🇩 Bahasa Indonesia</a></li>
-                            <li><a class="dropdown-item {{ app()->getLocale() === 'pt' ? 'active fw-bold' : '' }}" href="{{ route('public.lang.switch', 'pt') }}">🇵🇹 Português</a></li>
-                            <li><a class="dropdown-item {{ app()->getLocale() === 'tet' ? 'active fw-bold' : '' }}" href="{{ route('public.lang.switch', 'tet') }}">🇹🇱 Tetun (Timor-Leste)</a></li>
-                        </ul>
-                    </div>
+                    <!-- Top Bar Social Media Icons (Facebook, Instagram, YouTube) -->
+                    @php
+                        $fbUrl = setting('social_facebook', 'https://facebook.com/gennylegal');
+                        $igUrl = setting('social_instagram', 'https://instagram.com/gennylegal');
+                        $ytUrl = setting('social_youtube', 'https://youtube.com/@gennylegal');
+                    @endphp
+                    @if(!empty($fbUrl) || !empty($igUrl) || !empty($ytUrl))
+                        <div class="d-inline-flex align-items-center gap-2 pe-2" style="border-right: 1px solid rgba(197, 160, 89, 0.35);">
+                            @if(!empty($fbUrl))
+                                <a href="{{ $fbUrl }}" target="_blank" rel="noopener" title="Facebook" class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 24px; height: 24px; background: rgba(255,255,255,0.1); font-size: 0.72rem;">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                            @endif
+                            @if(!empty($igUrl))
+                                <a href="{{ $igUrl }}" target="_blank" rel="noopener" title="Instagram" class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 24px; height: 24px; background: rgba(255,255,255,0.1); font-size: 0.75rem;">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                            @endif
+                            @if(!empty($ytUrl))
+                                <a href="{{ $ytUrl }}" target="_blank" rel="noopener" title="YouTube" class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 24px; height: 24px; background: rgba(255,255,255,0.1); font-size: 0.75rem;">
+                                    <i class="fab fa-youtube"></i>
+                                </a>
+                            @endif
+                        </div>
+                    @endif
 
                     @auth
                         <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-warning fw-bold text-dark px-2 py-1" style="font-size: 0.75rem;"><i class="bi bi-speedometer2 me-1"></i> Admin</a>
@@ -662,29 +748,29 @@
     <!-- 2. Sticky Navbar with Brand & Dynamic Menus -->
     <nav class="navbar navbar-expand-lg navbar-glo sticky-top">
         <div class="container">
+            @php
+                $rawSiteLogo = setting('site_logo', '');
+                $resolvedLogo = $rawSiteLogo ? (str_starts_with($rawSiteLogo, 'http') ? $rawSiteLogo : asset($rawSiteLogo)) : '';
+                $brandTitle = setting('site_name', 'GENNY LEGAL');
+                $brandTagline = setting('navbar_tagline', 'ADVOCATES & LEGAL CONSULTANTS');
+            @endphp
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ route('public.home') }}">
-                <div class="d-flex align-items-center justify-content-center bg-success text-white rounded-circle" style="width: 44px; height: 44px; background: linear-gradient(135deg, #14532D, #15803D) !important; border: 2px solid #C5A059;">
-                    <i class="bi bi-balance fs-4 text-warning"></i>
-                </div>
+                @if($resolvedLogo)
+                    <img src="{{ $resolvedLogo }}" alt="{{ $brandTitle }}" style="height: 50px; width: auto; max-width: 160px; object-fit: contain; background: transparent; filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.16));" class="flex-shrink-0">
+                @else
+                    <div class="d-flex align-items-center justify-content-center bg-success text-white rounded-circle flex-shrink-0" style="width: 44px; height: 44px; background: linear-gradient(135deg, #14532D, #15803D) !important; border: 2px solid #C5A059;">
+                        <i class="fa-solid fa-scale-balanced fs-5 text-warning"></i>
+                    </div>
+                @endif
                 <div>
-                    <div class="navbar-brand-title">GENNY LEGAL</div>
-                    <div class="navbar-brand-subtitle">ADVOCATES & LEGAL CONSULTANTS</div>
+                    <div class="navbar-brand-title">{{ $brandTitle }}</div>
+                    <div class="navbar-brand-subtitle">{{ $brandTagline }}</div>
                 </div>
             </a>
 
-            <!-- Mobile Language + Toggle Button -->
+            <!-- Mobile Language Flag Dropdown + Toggle Button -->
             <div class="d-flex d-lg-none align-items-center gap-2">
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-success dropdown-toggle px-2 py-1" type="button" data-bs-toggle="dropdown" style="font-size: 0.75rem;">
-                        {{ strtoupper(app()->getLocale()) }}
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="{{ route('public.lang.switch', 'en') }}">English (EN)</a></li>
-                        <li><a class="dropdown-item" href="{{ route('public.lang.switch', 'id') }}">Bahasa Indonesia (ID)</a></li>
-                        <li><a class="dropdown-item" href="{{ route('public.lang.switch', 'pt') }}">Português (PT)</a></li>
-                        <li><a class="dropdown-item" href="{{ route('public.lang.switch', 'tet') }}">Tetun (TET)</a></li>
-                    </ul>
-                </div>
+                @include('public.partials.lang-dropdown', ['variant' => 'mobile'])
                 <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarGloNav" aria-controls="navbarGloNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -726,8 +812,12 @@
                         <li class="nav-item"><a class="nav-link" href="{{ route('public.articles') }}">{{ __('ui.articles') }}</a></li>
                     @endif
 
-                    <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
-                        <a href="#consultation" class="btn btn-glo-primary btn-sm d-inline-flex align-items-center gap-2">
+                    <li class="nav-item d-none d-lg-block ms-lg-2">
+                        @include('public.partials.lang-dropdown', ['variant' => 'navbar'])
+                    </li>
+
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                        <a href="#consultation" class="btn btn-glo-primary btn-sm d-inline-flex align-items-center gap-2 text-nowrap">
                             <i class="bi bi-calendar-check text-warning"></i>
                             <span>{{ __('ui.book_consultation') }}</span>
                         </a>
@@ -769,26 +859,36 @@
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-2 mb-3">
-                        <div class="d-flex align-items-center justify-content-center bg-success text-white rounded-circle" style="width: 42px; height: 42px; background: linear-gradient(135deg, #15803D, #14532D) !important; border: 2px solid #C5A059;">
-                            <i class="bi bi-balance fs-5 text-warning"></i>
-                        </div>
+                        @if(!empty($resolvedLogo))
+                            <img src="{{ $resolvedLogo }}" alt="{{ $brandTitle }}" style="height: 48px; width: auto; max-width: 150px; object-fit: contain; background: transparent; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));">
+                        @else
+                            <div class="d-flex align-items-center justify-content-center bg-success text-white rounded-circle" style="width: 42px; height: 42px; background: linear-gradient(135deg, #15803D, #14532D) !important; border: 2px solid #C5A059;">
+                                <i class="fa-solid fa-scale-balanced fs-5 text-warning"></i>
+                            </div>
+                        @endif
                         <div>
-                            <h4 class="text-white mb-0" style="font-family: 'Cinzel', serif; font-size: 1.25rem;">GENNY LEGAL OFFICE</h4>
-                            <span style="font-size: 0.65rem; color: #C5A059; letter-spacing: 0.15em; font-weight: 700;">TIMOR-LESTE LEGAL COUNSEL</span>
+                            <h4 class="text-white mb-0" style="font-family: 'Cinzel', serif; font-size: 1.25rem;">{{ strtoupper($brandTitle) }}</h4>
+                            <span style="font-size: 0.65rem; color: #C5A059; letter-spacing: 0.15em; font-weight: 700;">{{ strtoupper($brandTagline) }}</span>
                         </div>
                     </div>
                     <p class="small text-white-50 mb-3" style="line-height: 1.7;">
                         {{ setting('site_tagline', __('ui.tagline')) }}
                     </p>
-                    <div class="d-flex gap-2">
-                        @if(!empty(setting('social_linkedin')))
-                            <a href="{{ setting('social_linkedin') }}" target="_blank" class="btn btn-sm btn-outline-light rounded-circle" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-linkedin-in"></i></a>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if(!empty(setting('social_facebook', 'https://facebook.com/gennylegal')))
+                            <a href="{{ setting('social_facebook', 'https://facebook.com/gennylegal') }}" target="_blank" rel="noopener" title="Facebook" class="btn btn-sm btn-outline-light rounded-circle" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-facebook-f"></i></a>
                         @endif
-                        @if(!empty(setting('social_facebook')))
-                            <a href="{{ setting('social_facebook') }}" target="_blank" class="btn btn-sm btn-outline-light rounded-circle" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-facebook-f"></i></a>
+                        @if(!empty(setting('social_instagram', 'https://instagram.com/gennylegal')))
+                            <a href="{{ setting('social_instagram', 'https://instagram.com/gennylegal') }}" target="_blank" rel="noopener" title="Instagram" class="btn btn-sm btn-outline-light rounded-circle" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-instagram"></i></a>
+                        @endif
+                        @if(!empty(setting('social_youtube', 'https://youtube.com/@gennylegal')))
+                            <a href="{{ setting('social_youtube', 'https://youtube.com/@gennylegal') }}" target="_blank" rel="noopener" title="YouTube" class="btn btn-sm btn-outline-light rounded-circle" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-youtube"></i></a>
+                        @endif
+                        @if(!empty(setting('social_linkedin')))
+                            <a href="{{ setting('social_linkedin') }}" target="_blank" rel="noopener" title="LinkedIn" class="btn btn-sm btn-outline-light rounded-circle" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-linkedin-in"></i></a>
                         @endif
                         @if(!empty(setting('social_twitter')))
-                            <a href="{{ setting('social_twitter') }}" target="_blank" class="btn btn-sm btn-outline-light rounded-circle" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-x-twitter"></i></a>
+                            <a href="{{ setting('social_twitter') }}" target="_blank" rel="noopener" title="Twitter / X" class="btn btn-sm btn-outline-light rounded-circle" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;"><i class="fab fa-x-twitter"></i></a>
                         @endif
                     </div>
                 </div>
@@ -887,14 +987,133 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     
     <script>
-        // Navbar scroll styling
-        window.addEventListener('scroll', function() {
+        document.addEventListener('DOMContentLoaded', function() {
             const navbar = document.querySelector('.navbar-glo');
-            if (window.scrollY > 40) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
+            const navLinks = Array.from(document.querySelectorAll('.navbar-glo .navbar-nav .nav-link'));
+            const homeUrl = @json(rtrim(route('public.home'), '/'));
+            const currentUrl = window.location.origin + window.location.pathname.replace(/\/+$/, '');
+            const isHomePage = (currentUrl === homeUrl || window.location.pathname === '/' || window.location.pathname.endsWith('/public') || window.location.pathname.endsWith('/public/'));
+
+            // Collect hash-targeted sections present on this page
+            const sectionEntries = [];
+            let homeNavLink = null;
+
+            navLinks.forEach(function(link) {
+                const rawHref = (link.getAttribute('href') || '').trim();
+                const normalizedHref = rawHref.replace(/\/+$/, '');
+
+                if (normalizedHref === homeUrl || rawHref === '/' || rawHref === '#hero-slider') {
+                    homeNavLink = link;
+                }
+
+                // Extract #hash if present
+                const hashIndex = rawHref.indexOf('#');
+                if (hashIndex !== -1) {
+                    const hash = rawHref.slice(hashIndex);
+                    if (hash.length > 1) {
+                        const targetEl = document.querySelector(hash);
+                        if (targetEl) {
+                            sectionEntries.push({ id: hash.slice(1), el: targetEl, link: link });
+                        }
+                    }
+                }
+            });
+
+            function setActiveLink(activeEl) {
+                navLinks.forEach(function(l) { l.classList.remove('active'); });
+                if (activeEl) {
+                    activeEl.classList.add('active');
+                }
             }
+
+            // Highlight current page link on non-home pages
+            if (!isHomePage) {
+                navLinks.forEach(function(link) {
+                    const href = (link.getAttribute('href') || '').replace(/\/+$/, '');
+                    if (href && href === currentUrl) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+
+            // ScrollSpy + Navbar Scrolled State
+            let ticking = false;
+            function handleScroll() {
+                if (navbar) {
+                    if (window.scrollY > 40) {
+                        navbar.classList.add('scrolled');
+                    } else {
+                        navbar.classList.remove('scrolled');
+                    }
+                }
+
+                if (isHomePage && sectionEntries.length > 0) {
+                    const navHeight = navbar ? navbar.offsetHeight : 80;
+                    const scrollPos = window.scrollY + navHeight + 120;
+
+                    // Sort sections by vertical position
+                    const ordered = sectionEntries
+                        .map(function(item) {
+                            return { item: item, top: item.el.getBoundingClientRect().top + window.scrollY };
+                        })
+                        .sort(function(a, b) { return a.top - b.top; });
+
+                    // If scrolled near the very bottom, activate last section (usually Contact/Consultation)
+                    if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40)) {
+                        setActiveLink(ordered[ordered.length - 1].item.link);
+                    } else {
+                        let matched = null;
+                        for (let i = 0; i < ordered.length; i++) {
+                            if (scrollPos >= ordered[i].top) {
+                                matched = ordered[i].item.link;
+                            }
+                        }
+                        setActiveLink(matched || homeNavLink);
+                    }
+                }
+                ticking = false;
+            }
+
+            window.addEventListener('scroll', function() {
+                if (!ticking) {
+                    window.requestAnimationFrame(handleScroll);
+                    ticking = true;
+                }
+            }, { passive: true });
+
+            // Smooth scroll click handler & cross-page hash redirect
+            navLinks.forEach(function(link) {
+                link.addEventListener('click', function(e) {
+                    const rawHref = (link.getAttribute('href') || '').trim();
+                    const hashIndex = rawHref.indexOf('#');
+                    if (hashIndex === -1) return;
+
+                    const hash = rawHref.slice(hashIndex);
+                    if (hash.length <= 1) return;
+
+                    const targetEl = document.querySelector(hash);
+                    if (targetEl) {
+                        e.preventDefault();
+                        const navHeight = navbar ? navbar.offsetHeight : 80;
+                        const topPos = targetEl.getBoundingClientRect().top + window.scrollY - navHeight + 4;
+                        window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+                        setActiveLink(link);
+
+                        // Close mobile collapse menu if open
+                        const collapseEl = document.getElementById('navbarGloNav');
+                        if (collapseEl && collapseEl.classList.contains('show') && window.bootstrap) {
+                            const bsCollapse = bootstrap.Collapse.getInstance(collapseEl) || new bootstrap.Collapse(collapseEl, { toggle: false });
+                            bsCollapse.hide();
+                        }
+                    } else if (!isHomePage) {
+                        e.preventDefault();
+                        window.location.href = homeUrl + hash;
+                    }
+                });
+            });
+
+            // Run once on load
+            handleScroll();
         });
     </script>
     @yield('scripts')

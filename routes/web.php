@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AboutSectionController as AdminAboutSectionController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\BlogCategoryController as AdminBlogCategoryController;
 use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LanguageController as AdminLanguageController;
 use App\Http\Controllers\Admin\MenuController as AdminMenuController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
@@ -66,6 +68,9 @@ Route::middleware(['admin.auth'])->prefix('admin')->as('admin.')->group(function
     // Hero Sliders CRUD
     Route::resource('sliders', AdminSliderController::class)->except(['show']);
 
+    // About Genny Legal Office CRUD
+    Route::resource('about-sections', AdminAboutSectionController::class)->except(['show']);
+
     // Dynamic Pages CRUD
     Route::resource('pages', AdminPageController::class)->except(['show']);
     Route::post('pages/{id}/add-to-menu', [AdminPageController::class, 'addToMenu'])->name('pages.add-to-menu');
@@ -94,6 +99,9 @@ Route::middleware(['admin.auth'])->prefix('admin')->as('admin.')->group(function
     // Consultation Inquiries CRUD
     Route::resource('contact-messages', AdminContactMessageController::class)->only(['index', 'show', 'destroy']);
     Route::patch('contact-messages/{id}/status', [AdminContactMessageController::class, 'updateStatus'])->name('contact-messages.status');
+
+    // Languages & Flags CRUD
+    Route::resource('languages', AdminLanguageController::class)->except(['show']);
 
     // General Settings CRUD
     Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
