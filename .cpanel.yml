@@ -1,5 +1,6 @@
 ---
 deployment:
-tasks:
-- export DEPLOYPATH=/home/usercpanel/public_html/
-- /bin/cp -r * $DEPLOYPATH
+  tasks:
+    - export DEPLOYPATH=/home/genf5529/public_html/
+    - /bin/cp -R public/* $DEPLOYPATH
+    - /bin/cp public/.htaccess $DEPLOYPATH
