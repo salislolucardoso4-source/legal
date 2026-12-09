@@ -30,8 +30,8 @@ class AboutSectionController extends Controller
         $data['sort_order'] = $data['sort_order'] ?? 0;
 
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store('about', 'public');
-            $data['image_path'] = asset('storage/' . $path);
+            $path = $request->file('image_file')->store('uploads/about', 'public');
+            $data['image_path'] = $path;
         }
 
         unset($data['image_file']);
@@ -54,8 +54,8 @@ class AboutSectionController extends Controller
         $data['sort_order'] = $data['sort_order'] ?? 0;
 
         if ($request->hasFile('image_file')) {
-            $path = $request->file('image_file')->store('about', 'public');
-            $data['image_path'] = asset('storage/' . $path);
+            $path = $request->file('image_file')->store('uploads/about', 'public');
+            $data['image_path'] = $path;
         }
 
         unset($data['image_file']);

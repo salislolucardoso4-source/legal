@@ -39,7 +39,7 @@
                             <tr>
                                 <td>
                                     <div class="rounded-2 overflow-hidden border shadow-sm" style="width: 96px; height: 60px;">
-                                        <img src="{{ $item->image_path ?: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=400&auto=format&fit=crop' }}" alt="About Image" class="w-100 h-100" style="object-fit: cover;">
+                                        <img src="{{ media_url($item->image_path, 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=400&auto=format&fit=crop') }}" alt="About Image" class="w-100 h-100" style="object-fit: cover;">
                                     </div>
                                 </td>
                                 <td>

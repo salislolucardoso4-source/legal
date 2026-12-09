@@ -8,7 +8,7 @@
     <title>@yield('title', 'Admin Dashboard') — Genny Legal Office AdminLTE 4</title>
     @php
         $adminFavicon = setting('site_favicon') ?: setting('site_logo', '');
-        $resolvedAdminFavicon = $adminFavicon ? (str_starts_with($adminFavicon, 'http') ? $adminFavicon : asset($adminFavicon)) : '';
+        $resolvedAdminFavicon = media_url($adminFavicon);
     @endphp
     @if($resolvedAdminFavicon)
         <link rel="icon" href="{{ $resolvedAdminFavicon }}">
@@ -339,7 +339,7 @@
         <!-- Sidebar Brand -->
         @php
             $adminRawLogo = setting('site_logo', '');
-            $adminLogoUrl = $adminRawLogo ? (str_starts_with($adminRawLogo, 'http') ? $adminRawLogo : asset($adminRawLogo)) : '';
+            $adminLogoUrl = media_url($adminRawLogo);
             $adminBrandName = setting('site_name', 'GENNY LEGAL');
         @endphp
         <div class="sidebar-brand">

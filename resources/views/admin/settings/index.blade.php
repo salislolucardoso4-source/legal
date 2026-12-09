@@ -121,7 +121,7 @@
 
                 @php
                     $currentLogo = setting('site_logo', '');
-                    $logoUrl = $currentLogo ? (str_starts_with($currentLogo, 'http') ? $currentLogo : asset($currentLogo)) : '';
+                    $logoUrl = media_url($currentLogo);
                 @endphp
 
                 <div class="row g-3 align-items-center mb-4 p-3 rounded-3 bg-light-subtle border">
@@ -157,7 +157,7 @@
                 <!-- 2.6 Website Favicon Configuration -->
                 @php
                     $currentFavicon = setting('site_favicon', '');
-                    $faviconUrl = $currentFavicon ? (str_starts_with($currentFavicon, 'http') ? $currentFavicon : asset($currentFavicon)) : '';
+                    $faviconUrl = media_url($currentFavicon);
                 @endphp
 
                 <div class="row g-3 align-items-center mb-4 p-3 rounded-3 bg-light-subtle border">

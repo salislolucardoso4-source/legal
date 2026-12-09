@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\SettingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class SettingController extends Controller
 {
@@ -40,36 +41,48 @@ class SettingController extends Controller
             Setting::set($key, $val, $group);
         }
 
-        $dir = public_path('uploads/settings');
-
         // Handle Website Logo upload / removal
         if ($request->boolean('remove_site_logo')) {
             Setting::set('site_logo', ['value' => ''], 'general');
         } elseif ($request->hasFile('site_logo_file')) {
-            if (!is_dir($dir)) {
-                mkdir($dir, 0755, true);
-            }
-            $file = $request->file('site_logo_file');
-            $filename = 'logo_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($dir, $filename);
-
-            Setting::set('site_logo', ['value' => 'uploads/settings/' . $filename], 'general');
+            $relativePath = $this->storeMediaFile($request->file('site_logo_file'), 'uploads/settings', 'logo');
+            Setting::set('site_logo', ['value' => $relativePath], 'general');
         }
 
         // Handle Favicon upload / removal
         if ($request->boolean('remove_site_favicon')) {
             Setting::set('site_favicon', ['value' => ''], 'general');
         } elseif ($request->hasFile('site_favicon_file')) {
-            if (!is_dir($dir)) {
-                mkdir($dir, 0755, true);
-            }
-            $file = $request->file('site_favicon_file');
-            $filename = 'favicon_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($dir, $filename);
-
-            Setting::set('site_favicon', ['value' => 'uploads/settings/' . $filename], 'general');
+            $relativePath = $this->storeMediaFile($request->file('site_favicon_file'), 'uploads/settings', 'favicon');
+            Setting::set('site_favicon', ['value' => $relativePath], 'general');
         }
 
         return redirect()->route('admin.settings.index')->with('success', 'Firm settings updated successfully.');
+    }
+
+    protected function storeMediaFile($file, string $folder, string $prefix): string
+    {
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+        $filename = $prefix . '_' . time() . '.' . $ext;
+        $relativePath = $folder . '/' . $filename;
+
+        // Primary: store in storage/app/public (always writable on cPanel/VPS/local)
+        Storage::disk('public')->putFileAs($folder, $file, $filename);
+
+        // Secondary mirror: also copy to public/uploads if writable
+        try {
+            $publicDir = public_path($folder);
+            if (!is_dir($publicDir)) {
+                @mkdir($publicDir, 0755, true);
+            }
+            $storedFull = Storage::disk('public')->path($relativePath);
+            if (is_dir($publicDir) && is_writable($publicDir) && is_file($storedFull)) {
+                @copy($storedFull, $publicDir . DIRECTORY_SEPARATOR . $filename);
+            }
+        } catch (\Throwable $e) {
+            // /media/{path} route serves cleanly from storage/app/public
+        }
+
+        return $relativePath;
     }
 }

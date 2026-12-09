@@ -10,7 +10,7 @@
     <meta name="description" content="@yield('meta_description', 'Genny Legal Office provides statutory certainty, contract audit, company licensing, corporate retainers, and dispute advocacy in Dili, Timor-Leste.')">
     @php
         $rawFavicon = setting('site_favicon') ?: setting('site_logo', '');
-        $resolvedFavicon = $rawFavicon ? (str_starts_with($rawFavicon, 'http') ? $rawFavicon : asset($rawFavicon)) : '';
+        $resolvedFavicon = media_url($rawFavicon);
     @endphp
     @if($resolvedFavicon)
         <link rel="icon" href="{{ $resolvedFavicon }}">
@@ -750,7 +750,7 @@
         <div class="container">
             @php
                 $rawSiteLogo = setting('site_logo', '');
-                $resolvedLogo = $rawSiteLogo ? (str_starts_with($rawSiteLogo, 'http') ? $rawSiteLogo : asset($rawSiteLogo)) : '';
+                $resolvedLogo = media_url($rawSiteLogo);
                 $brandTitle = setting('site_name', 'GENNY LEGAL');
                 $brandTagline = setting('navbar_tagline', 'ADVOCATES & LEGAL CONSULTANTS');
             @endphp

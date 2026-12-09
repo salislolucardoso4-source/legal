@@ -82,7 +82,7 @@
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
                     <div class="position-relative">
-                        <img src="{{ $aboutSection->image_path ?: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=900&auto=format&fit=crop' }}" alt="{{ $aboutSection->trans('title') }}" class="img-fluid rounded-4 shadow-lg w-100" style="object-fit: cover; max-height: 480px;">
+                        <img src="{{ media_url($aboutSection->image_path, 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=900&auto=format&fit=crop') }}" alt="{{ $aboutSection->trans('title') }}" class="img-fluid rounded-4 shadow-lg w-100" style="object-fit: cover; max-height: 480px;">
 
                         @if($aboutSection->trans('badge_title') || $aboutSection->trans('badge_subtitle'))
                             <div class="position-absolute bottom-0 start-0 m-4 p-3 bg-white rounded-3 shadow-lg border-start border-4 border-success d-none d-sm-flex align-items-center gap-3" style="max-width: 380px;">

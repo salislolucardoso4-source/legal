@@ -26,6 +26,35 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
+| Reliable Media File Serving (Works on cPanel/Shared Hosting & Local)
+|--------------------------------------------------------------------------
+*/
+Route::get('/media/{path}', function (string $path) {
+    $clean = ltrim(str_replace('\\', '/', $path), '/');
+    if ($clean === '' || str_contains($clean, '..')) {
+        abort(404);
+    }
+
+    $candidates = [
+        storage_path('app/public/' . $clean),
+        public_path($clean),
+        public_path('uploads/settings/' . basename($clean)),
+        storage_path('app/public/uploads/settings/' . basename($clean)),
+    ];
+
+    foreach ($candidates as $fullPath) {
+        if (is_file($fullPath)) {
+            return response()->file($fullPath, [
+                'Cache-Control' => 'public, max-age=31536000',
+            ]);
+        }
+    }
+
+    abort(404);
+})->where('path', '.*')->name('media.serve');
+
+/*
+|--------------------------------------------------------------------------
 | Public Frontend Routes
 |--------------------------------------------------------------------------
 */

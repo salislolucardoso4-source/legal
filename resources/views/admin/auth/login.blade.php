@@ -6,7 +6,7 @@
     <title>Admin Login — Genny Legal Office</title>
     @php
         $loginFavicon = setting('site_favicon') ?: setting('site_logo', '');
-        $resolvedLoginFavicon = $loginFavicon ? (str_starts_with($loginFavicon, 'http') ? $loginFavicon : asset($loginFavicon)) : '';
+        $resolvedLoginFavicon = media_url($loginFavicon);
     @endphp
     @if($resolvedLoginFavicon)
         <link rel="icon" href="{{ $resolvedLoginFavicon }}">
@@ -74,7 +74,7 @@
 <div class="login-card m-3">
     @php
         $loginRawLogo = setting('site_logo', '');
-        $loginLogoUrl = $loginRawLogo ? (str_starts_with($loginRawLogo, 'http') ? $loginRawLogo : asset($loginRawLogo)) : '';
+        $loginLogoUrl = media_url($loginRawLogo);
         $loginBrandName = setting('site_name', 'GENNY LEGAL OFFICE');
     @endphp
     <div class="login-header">
