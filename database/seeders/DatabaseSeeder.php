@@ -756,6 +756,9 @@ class DatabaseSeeder extends Seeder
         require_once __DIR__ . '/AboutSectionSeeder.php';
         $this->call(AboutSectionSeeder::class);
 
+        require_once __DIR__ . '/PracticeAreaSeeder.php';
+        $this->call(PracticeAreaSeeder::class);
+
         \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
     }
 }

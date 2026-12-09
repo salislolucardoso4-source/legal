@@ -537,11 +537,9 @@
                                     <label class="form-label small fw-semibold">{{ __('ui.select_practice_area') }}</label>
                                     <select name="practice_area_id" class="form-select">
                                         <option value="">-- {{ __('ui.select_practice_area') }} --</option>
-                                        @if(isset($practiceAreas))
-                                            @foreach($practiceAreas as $pa)
-                                                <option value="{{ $pa->id }}">{{ $pa->trans('title') }}</option>
-                                            @endforeach
-                                        @endif
+                                        @foreach(($allPracticeAreas ?? $practiceAreas ?? []) as $pa)
+                                            <option value="{{ $pa->id }}" {{ old('practice_area_id') == $pa->id ? 'selected' : '' }}>{{ $pa->trans('title') }}</option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="col-12">

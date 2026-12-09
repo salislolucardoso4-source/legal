@@ -78,6 +78,11 @@ class AppServiceProvider extends ServiceProvider
                     $activeLanguages = app(\App\Services\LanguageService::class)->getActiveLanguages();
                     $view->with('activeLanguages', $activeLanguages);
                 }
+
+                if (Schema::hasTable('practice_areas')) {
+                    $footerPracticeAreas = \App\Models\PracticeArea::active()->take(6)->get();
+                    $view->with('footerPracticeAreas', $footerPracticeAreas);
+                }
             } catch (\Throwable $e) {
                 // Fail silently during initial setup
             }

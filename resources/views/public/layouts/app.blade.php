@@ -912,11 +912,13 @@
                 <div class="col-lg-3 col-md-6">
                     <h5>{{ __('ui.practice_areas') }}</h5>
                     <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
-                        <li><a href="{{ route('public.practice-area', 'corporate-legal-advisory-tech-startups') }}"><i class="bi bi-chevron-right text-warning small me-1"></i> Corporate & Tech Startups</a></li>
-                        <li><a href="{{ route('public.practice-area', 'contract-audit-legal-opinion') }}"><i class="bi bi-chevron-right text-warning small me-1"></i> Contract Audit & Legal Opinion</a></li>
-                        <li><a href="{{ route('public.practice-area', 'company-formation-licensing') }}"><i class="bi bi-chevron-right text-warning small me-1"></i> Company Formation & SERVE</a></li>
-                        <li><a href="{{ route('public.practice-area', 'monthly-corporate-retainer') }}"><i class="bi bi-chevron-right text-warning small me-1"></i> Monthly Corporate Retainer</a></li>
-                        <li><a href="{{ route('public.practice-area', 'investment-law-cross-border') }}"><i class="bi bi-chevron-right text-warning small me-1"></i> Investment & Cross-Border</a></li>
+                        @if(isset($footerPracticeAreas) && $footerPracticeAreas->count() > 0)
+                            @foreach($footerPracticeAreas as $fpa)
+                                <li><a href="{{ route('public.practice-area', $fpa->slug) }}"><i class="bi bi-chevron-right text-warning small me-1"></i> {{ $fpa->trans('title') }}</a></li>
+                            @endforeach
+                        @else
+                            <li><a href="{{ route('public.practice-areas') }}"><i class="bi bi-chevron-right text-warning small me-1"></i> {{ __('ui.practice_areas') }}</a></li>
+                        @endif
                     </ul>
                 </div>
 

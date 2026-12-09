@@ -28,11 +28,12 @@ class HomeController extends Controller
         $sliders = $this->sliderService->getActiveSliders();
         $aboutSection = $this->aboutSectionService->getActiveAbout();
         $practiceAreas = $this->practiceAreaService->getFeatured();
+        $allPracticeAreas = $this->practiceAreaService->getActive();
         $teamMembers = $this->teamMemberService->getActive();
         $latestArticles = $this->articleService->getLatest(3);
         $testimonials = $this->testimonialService->getActiveTestimonials();
         $partners = $this->partnerService->getActivePartners();
 
-        return view('public.home', compact('sliders', 'aboutSection', 'practiceAreas', 'teamMembers', 'latestArticles', 'testimonials', 'partners'));
+        return view('public.home', compact('sliders', 'aboutSection', 'practiceAreas', 'allPracticeAreas', 'teamMembers', 'latestArticles', 'testimonials', 'partners'));
     }
 }
